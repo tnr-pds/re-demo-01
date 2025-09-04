@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคิดเลขขั้นสูง</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 300;
+        }
+
+        .mode-switch {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 193, 7, 0.5);
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .display input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            text-align: right;
+            outline: none;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .display input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .history {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .buttons {
+            display: grid;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .basic-mode {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .advanced-mode {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .operator {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        .operator:hover {
+            background: rgba(255, 193, 7, 0.5);
+        }
+
+        .function {
+            background: rgba(108, 117, 125, 0.3);
+        }
+
+        .function:hover {
+            background: rgba(108, 117, 125, 0.5);
+        }
+
+        .equals {
+            background: rgba(40, 167, 69, 0.3);
+        }
+
+        .equals:hover {
+            background: rgba(40, 167, 69, 0.5);
+        }
+
+        .clear {
+            background: rgba(220, 53, 69, 0.3);
+        }
+
+        .clear:hover {
+            background: rgba(220, 53, 69, 0.5);
+        }
+
+        .memory {
+            background: rgba(111, 66, 193, 0.3);
+        }
+
+        .memory:hover {
+            background: rgba(111, 66, 193, 0.5);
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .wide {
+            grid-column: span 2;
+        }
+
+        .constants {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .constant-btn {
+            background: rgba(23, 162, 184, 0.3);
+            padding: 5px 10px;
+            font-size: 12px;
+            height: 35px;
+        }
+
+        .constant-btn:hover {
+            background: rgba(23, 162, 184, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>🧮 เครื่องคิดเลขขั้นสูง</h1>
+        
+        <div class="mode-switch">
+            <button class="mode-btn active" onclick="switchMode('basic')">พื้นฐาน</button>
+            <button class="mode-btn" onclick="switchMode('advanced')">ขั้นสูง</button>
+        </div>
+
+        <div class="display">
+            <div class="history" id="history"></div>
+            <input type="text" id="display" placeholder="0" readonly>
+        </div>
+        
+        <div class="buttons basic-mode" id="buttons">
+            <!-- Basic Mode Buttons -->
+        </div>
+
+        <div class="constants" id="constants" style="display: none;">
+            <button class="constant-btn" onclick="insertConstant('π')">π</button>
+            <button class="constant-btn" onclick="insertConstant('e')">e</button>
+            <button class="constant-btn" onclick="insertConstant('φ')">φ</button>
+            <button class="constant-btn" onclick="toggleAngleMode()" id="angleMode">DEG</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let history = document.getElementById('history');
+        let currentInput = '';
+        let shouldResetDisplay = false;
+        let memory = 0;
+        let isAdvancedMode = false;
+        let angleMode = 'deg'; // 'deg' or 'rad'
+
+        // Constants
+        const constants = {
+            'π': Math.PI,
+            'e': Math.E,
+            'φ': (1 + Math.sqrt(5)) / 2 // Golden ratio
+        };
+
+        function switchMode(mode) {
+            const buttonsContainer = document.getElementById('buttons');
+            const constantsContainer = document.getElementById('constants');
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            
+            modeButtons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (mode === 'basic') {
+                isAdvancedMode = false;
+                buttonsContainer.className = 'buttons basic-mode';
+                constantsContainer.style.display = 'none';
+                createBasicButtons();
+            } else {
+                isAdvancedMode = true;
+                buttonsContainer.className = 'buttons advanced-mode';
+                constantsContainer.style.display = 'flex';
+                createAdvancedButtons();
+            }
+        }
+
+        function createBasicButtons() {
+            const buttonsContainer = document.getElementById('buttons');
+            buttonsContainer.innerHTML = `
+                <button class="clear" onclick="clearAll()">AC</button>
+                <button class="clear" onclick="clearEntry()">CE</button>
+                <button class="clear" onclick="deleteLast()">⌫</button>
+                <button class="operator" onclick="appendToDisplay('/')">/</button>
+                
+                <button onclick="appendToDisplay('7')">7</button>
+                <button onclick="appendToDisplay('8')">8</button>
+                <button onclick="appendToDisplay('9')">9</button>
+                <button class="operator" onclick="appendToDisplay('*')">×</button>
+                
+                <button onclick="appendToDisplay('4')">4</button>
+                <button onclick="appendToDisplay('5')">5</button>
+                <button onclick="appendToDisplay('6')">6</button>
+                <button class="operator" onclick="appendToDisplay('-')">-</button>
+                
+                <button onclick="appendToDisplay('1')">1</button>
+                <button onclick="appendToDisplay('2')">2</button>
+                <button onclick="appendToDisplay('3')">3</button>
+                <button class="operator" onclick="appendToDisplay('+')">+</button>
+                
+                <button class="zero" onclick="appendToDisplay('0')">0</button>
+                <button onclick="appendToDisplay('.')">.</button>
+                <button class="equals" onclick="calculate()">=</button>
+            `;
+        }
+
+        function createAdvancedButtons() {
+            const buttonsContainer = document.getElementById('buttons');
+            buttonsContainer.innerHTML = `
+                <button class="clear" onclick="clearAll()">AC</button>
+                <button class="clear" onclick="clearEntry()">CE</button>
+                <button class="memory" onclick="memoryRecall()">MR</button>
+                <button class="memory" onclick="memoryAdd()">M+</button>
+                <button class="memory" onclick="memoryClear()">MC</button>
+                <button class="clear" onclick="deleteLast()">⌫</button>
+
+                <button class="function" onclick="applyFunction('sin')">sin</button>
+                <button class="function" onclick="applyFunction('cos')">cos</button>
+                <button class="function" onclick="applyFunction('tan')">tan</button>
+                <button class="function" onclick="applyFunction('log')">log</button>
+                <button class="function" onclick="applyFunction('ln')">ln</button>
+                <button class="operator" onclick="appendToDisplay('/')">/</button>
+
+                <button class="function" onclick="applyFunction('asin')">sin⁻¹</button>
+                <button class="function" onclick="applyFunction('acos')">cos⁻¹</button>
+                <button class="function" onclick="applyFunction('atan')">tan⁻¹</button>
+                <button class="function" onclick="applyFunction('sqrt')">√</button>
+                <button class="function" onclick="applyFunction('cbrt')">∛</button>
+                <button class="operator" onclick="appendToDisplay('*')">×</button>
+
+                <button onclick="appendToDisplay('7')">7</button>
+                <button onclick="appendToDisplay('8')">8</button>
+                <button onclick="appendToDisplay('9')">9</button>
+                <button class="function" onclick="applyFunction('abs')">|x|</button>
+                <button class="operator" onclick="appendToDisplay('^')">x^y</button>
+                <button class="operator" onclick="appendToDisplay('-')">-</button>
+
+                <button onclick="appendToDisplay('4')">4</button>
+                <button onclick="appendToDisplay('5')">5</button>
+                <button onclick="appendToDisplay('6')">6</button>
+                <button class="function" onclick="applyFunction('percent')">%</button>
+                <button class="function" onclick="applyFunction('factorial')">x!</button>
+                <button class="operator" onclick="appendToDisplay('+')">+</button>
+
+                <button onclick="appendToDisplay('1')">1</button>
+                <button onclick="appendToDisplay('2')">2</button>
+                <button onclick="appendToDisplay('3')">3</button>
+                <button class="function" onclick="applyFunction('inverse')">1/x</button>
+                <button class="function" onclick="applyFunction('square')">x²</button>
+                <button class="equals" onclick="calculate()" rowspan="2">=</button>
+
+                <button class="wide" onclick="appendToDisplay('0')">0</button>
+                <button onclick="appendToDisplay('.')">.</button>
+                <button onclick="appendToDisplay('(')">(</button>
+                <button onclick="appendToDisplay(')')">)</button>
+            `;
+        }
+
+        function appendToDisplay(value) {
+            if (shouldResetDisplay) {
+                currentInput = '';
+                shouldResetDisplay = false;
+            }
+            
+            currentInput += value;
+            display.value = currentInput;
+            updateHistory();
+        }
+
+        function insertConstant(constant) {
+            if (shouldResetDisplay) {
+                currentInput = '';
+                shouldResetDisplay = false;
+            }
+            
+            currentInput += constant;
+            display.value = currentInput;
+            updateHistory();
+        }
+
+        function applyFunction(func) {
+            if (currentInput === '') return;
+            
+            try {
+                let value = parseFloat(currentInput);
+                let result;
+                
+                switch(func) {
+                    case 'sin':
+                        result = Math.sin(angleMode === 'deg' ? value * Math.PI / 180 : value);
+                        break;
+                    case 'cos':
+                        result = Math.cos(angleMode === 'deg' ? value * Math.PI / 180 : value);
+                        break;
+                    case 'tan':
+                        result = Math.tan(angleMode === 'deg' ? value * Math.PI / 180 : value);
+                        break;
+                    case 'asin':
+                        result = Math.asin(value);
+                        if (angleMode === 'deg') result = result * 180 / Math.PI;
+                        break;
+                    case 'acos':
+                        result = Math.acos(value);
+                        if (angleMode === 'deg') result = result * 180 / Math.PI;
+                        break;
+                    case 'atan':
+                        result = Math.atan(value);
+                        if (angleMode === 'deg') result = result * 180 / Math.PI;
+                        break;
+                    case 'log':
+                        result = Math.log10(value);
+                        break;
+                    case 'ln':
+                        result = Math.log(value);
+                        break;
+                    case 'sqrt':
+                        result = Math.sqrt(value);
+                        break;
+                    case 'cbrt':
+                        result = Math.cbrt(value);
+                        break;
+                    case 'abs':
+                        result = Math.abs(value);
+                        break;
+                    case 'percent':
+                        result = value / 100;
+                        break;
+                    case 'factorial':
+                        if (value < 0 || value !== Math.floor(value)) {
+                            throw new Error('Invalid factorial');
+                        }
+                        result = factorial(value);
+                        break;
+                    case 'inverse':
+                        if (value === 0) throw new Error('Division by zero');
+                        result = 1 / value;
+                        break;
+                    case 'square':
+                        result = value * value;
+                        break;
+                }
+                
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error('Invalid result');
+                }
+                
+                result = parseFloat(result.toFixed(12));
+                history.textContent = `${func}(${currentInput}) = ${result}`;
+                display.value = result;
+                currentInput = result.toString();
+                shouldResetDisplay = true;
+                
+            } catch (error) {
+                display.value = 'ผิดพลาด';
+                currentInput = '';
+                shouldResetDisplay = true;
+            }
+        }
+
+        function factorial(n) {
+            if (n <= 1) return 1;
+            return n * factorial(n - 1);
+        }
+
+        function calculate() {
+            if (currentInput === '') return;
+            
+            try {
+                let expression = currentInput;
+                
+                // Replace constants
+                for (let [symbol, value] of Object.entries(constants)) {
+                    expression = expression.replaceAll(symbol, value.toString());
+                }
+                
+                // Replace operators
+                expression = expression.replace(/×/g, '*');
+                expression = expression.replace(/\^/g, '**');
+                
+                // Validate expression
+                if (!/^[0-9+\-*/.()^ ]+$/.test(expression.replace(/\*\*/g, '^'))) {
+                    throw new Error('Invalid characters');
+                }
+                
+                let result = eval(expression);
+                
+                if (isNaN(result) || !isFinite(result)) {
+                    throw new Error('Invalid result');
+                }
+                
+                result = parseFloat(result.toFixed(12));
+                
+                history.textContent = `${currentInput} = ${result}`;
+                display.value = result;
+                currentInput = result.toString();
+                shouldResetDisplay = true;
+                
+            } catch (error) {
+                display.value = 'ผิดพลาด';
+                currentInput = '';
+                shouldResetDisplay = true;
+            }
+        }
+
+        function clearAll() {
+            currentInput = '';
+            display.value = '';
+            history.textContent = '';
+            display.placeholder = '0';
+        }
+
+        function clearEntry() {
+            currentInput = '';
+            display.value = '';
+            display.placeholder = '0';
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.slice(0, -1);
+            display.value = currentInput;
+            updateHistory();
+            if (currentInput === '') {
+                display.placeholder = '0';
+            }
+        }
+
+        function updateHistory() {
+            if (currentInput) {
+                history.textContent = `${currentInput}`;
+            } else {
+                history.textContent = '';
+            }
+        }
+
+        function memoryRecall() {
+            currentInput = memory.toString();
+            display.value = currentInput;
+            updateHistory();
+        }
+
+        function memoryAdd() {
+            if (currentInput !== '') {
+                memory += parseFloat(currentInput) || 0;
+            }
+        }
+
+        function memoryClear() {
+            memory = 0;
+        }
+
+        function toggleAngleMode() {
+            const angleModeBtn = document.getElementById('angleMode');
+            angleMode = angleMode === 'deg' ? 'rad' : 'deg';
+            angleModeBtn.textContent = angleMode.toUpperCase();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendToDisplay(key);
+            } else if (key === '.') {
+                appendToDisplay('.');
+            } else if (['+', '-', '*', '/', '(', ')', '^'].includes(key)) {
+                if (key === '*') appendToDisplay('*');
+                else if (key === '/') {
+                    event.preventDefault();
+                    appendToDisplay('/');
+                } else appendToDisplay(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape') {
+                clearAll();
+            } else if (key === 'Backspace') {
+                deleteLast();
+            } else if (key === 'Delete') {
+                clearEntry();
+            }
+        });
+
+        // Initialize with basic mode
+        createBasicButtons();
+    </script>
+</body>
+</html>
